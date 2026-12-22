@@ -1,0 +1,13 @@
+<?php
+return [
+    'pluginVersion' => 'v1.0.1',
+    'pluginName' => 'zenX Reviews',
+    'pluginDescription' => 'Product reviews for Zen Cart 2.2.x: collect (star rating, headline, recommend, camera/upload photos, guest reviews with spam controls, verified-purchase badges, one review per customer/product), show (average, distribution bars, % recommend, sort/filter, helpful votes, owner replies, listing-card stars, latest-reviews widget, hide-empty-stars), moderate (Pending/Approved/Reported tabs with photo check and owner reply), and ask (post-delivery request emails with signed write links, one reminder, opt-out, Google review link beside it). Reviews stay in the stock tables so template stars and zenX Structured Data schema keep working — Structured Data remains the single schema source. Encapsulated, no core edits.',
+    'pluginAuthor' => 'zenX',
+    'pluginId' => 0,
+    'zcVersions' => ['v2.2.0', 'v2.2.1', 'v2.2.2', 'v2.2.3'],
+    'changelog' => 'v1.0.1 2026-12-21: product panel styling — summary/distribution/review cards, gold stars, badges, bubble buttons, dark/light + mobile; stylesheet inlined (template-path CSS was not served for encapsulated installs). v1.0.0 2026-12-21: initial release — collect/show/moderate/ask.',
+    'github_repo' => '',
+    'pluginGroups' => [],
+    'removesOldVersions' => true,
+];
