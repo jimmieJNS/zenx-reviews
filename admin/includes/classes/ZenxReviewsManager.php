@@ -505,15 +505,18 @@ class ZenxReviewsManager
     private static function notifyAdmin(int $reviewsId, int $productsId, string $name, int $rating, int $status): void
     {
         if (!self::flag('ZENX_REVIEWS_NOTIFY_ADMIN', true)) return;
-        if (defined('SEND_EMAILS') && SEND_EMAILS === 'false') return;
+        if (defined('SEND_EMAILS') && SEND_EMAILS !== 'true') return;
         $to = trim(self::setting('ZENX_REVIEWS_ADMIN_EMAIL'));
         if ($to === '') $to = self::setting('STORE_OWNER_EMAIL_ADDRESS');
         if (!filter_var($to, FILTER_VALIDATE_EMAIL) || !function_exists('zen_mail')) return;
         $product = function_exists('zen_get_products_name') ? zen_get_products_name($productsId) : ('Product ' . $productsId);
         $body = "A new " . $rating . "-star review from " . $name . " for " . $product . ".\n"
             . ($status === 1 ? "It is live now." : "It is waiting in Customers > zenX Reviews > Pending.") . "\n";
+        $html = ['EMAIL_MESSAGE_HTML' => self::brandedEmailHtml(
+            'New product review — ' . $rating . ' stars', explode("\n", trim($body)),
+            [['name' => (string)$product, 'qty' => $rating . ' stars']])];
         @zen_mail(self::setting('STORE_NAME', 'Store'), $to, 'New product review (' . $rating . ' stars): ' . $product,
-            $body, self::setting('STORE_NAME', 'Store'), self::setting('EMAIL_FROM', $to), [], 'zenx_reviews');
+            $body, self::setting('STORE_NAME', 'Store'), self::setting('EMAIL_FROM', $to), $html, 'zenx_reviews');
     }
 
     public static function helpful(int $reviewsId): array
@@ -650,7 +653,7 @@ class ZenxReviewsManager
             $result['skipped'] = count($due);
             return $result;
         }
-        if (defined('SEND_EMAILS') && SEND_EMAILS === 'false') {
+        if (defined('SEND_EMAILS') && SEND_EMAILS !== 'true') {
             $result['skipped'] = count($due);
             return $result;
         }
@@ -674,10 +677,20 @@ class ZenxReviewsManager
                 . "Don't want review requests? Opt out here: " . $optOut . "\n";
             $subject = ($row['kind'] === 'reminder' ? 'Quick reminder: ' : '')
                 . 'How did your ' . $row['products_name'] . ' work out?';
+            $paras = ['Hi ' . ($first !== '' ? $first : 'there') . ',',
+                'Thanks for your order from ' . $store . '. How did the ' . $row['products_name'] . ' work out?',
+                'A quick review helps other shoppers and helps us stock the right products.'];
+            if ($google !== '') $paras[] = 'Prefer Google? You can also review us there: ' . $google;
+            $paras[] = 'No pressure either way — honest reviews, good or bad, are welcome.';
+            $paras[] = "Don't want review requests? Opt out here: " . $optOut;
+            $html = ['EMAIL_MESSAGE_HTML' => self::brandedEmailHtml(
+                'How did your ' . $row['products_name'] . ' work out?', $paras,
+                [['name' => (string)$row['products_name'], 'qty' => '1']],
+                ['Write a review' => $link])];
             $sent = false;
             if (function_exists('zen_mail')) {
                 $sent = (bool)@zen_mail((string)$row['customers_name'], $row['email'], $subject, $body,
-                    $store, $from, [], 'zenx_reviews');
+                    $store, $from, $html, 'zenx_reviews');
             }
             if (!$sent) { $result['skipped']++; continue; }
             if (self::tableExists('zenx_review_requests')) {
@@ -698,4 +711,161 @@ class ZenxReviewsManager
         }
         return $result;
     }
+
+    /* ---- Branded customer email/form header (shared zenX design) ----
+     * Light background, store name/address/phone at left, logo or navy
+     * title banner at right, navy #173f63 headings and product table.
+     * Store-neutral: every value comes from store constants/settings.
+     * The store email template shell already carries the identity/logo
+     * header above zen_mail() messages, so those fragments start at the
+     * navy title (no duplicate header); direct mail and print slips
+     * pass $withLogo = true for the full header. */
+    public static function brandedStoreInfo(): array
+    {
+        $name = defined('STORE_NAME') && trim((string)STORE_NAME) !== ''
+            ? trim((string)STORE_NAME) : 'Store';
+        $phone = '';
+        foreach (['STORE_PHONE', 'STORE_TELEPHONE_CUSTSERVICE', 'STORE_TELEPHONE_CUST_SERVICE'] as $const) {
+            if (defined($const) && trim((string)constant($const)) !== '') {
+                $phone = trim((string)constant($const));
+                break;
+            }
+        }
+        $address = [];
+        if (defined('STORE_NAME_ADDRESS')) {
+            $raw = str_replace(['<br>', '<br/>', '<br />'], "\n", (string)STORE_NAME_ADDRESS);
+            foreach (preg_split('/\R/', strip_tags($raw)) ?: [] as $line) {
+                $line = trim($line);
+                if ($line === '') continue;
+                // Drop the store-name line and any phone-only line; both
+                // are shown separately in the header.
+                if ($address === [] && !preg_match('/\d/', $line)) continue;
+                if ($phone !== '' && preg_replace('/\D+/', '', $line) === preg_replace('/\D+/', '', $phone)) continue;
+                if (preg_match('/^[\d\s()+\-.]+$/', $line) && strlen(preg_replace('/\D+/', '', $line)) >= 7) {
+                    if ($phone === '') $phone = $line;
+                    continue;
+                }
+                $address[] = $line;
+            }
+        }
+        return ['name' => $name, 'address' => $address, 'phone' => $phone];
+    }
+
+    public static function brandedLogoUrl(): string
+    {
+        $base = '';
+        foreach (['HTTPS_CATALOG_SERVER', 'HTTP_CATALOG_SERVER', 'HTTPS_SERVER', 'HTTP_SERVER'] as $const) {
+            if (defined($const) && trim((string)constant($const)) !== '') {
+                $base = rtrim(trim((string)constant($const)), '/');
+                break;
+            }
+        }
+        if ($base === '') return '';
+        $catalog = defined('DIR_WS_CATALOG') ? (string)DIR_WS_CATALOG : '/';
+        $file = defined('EMAIL_LOGO_FILENAME') && trim((string)EMAIL_LOGO_FILENAME) !== ''
+            ? trim((string)EMAIL_LOGO_FILENAME) : 'header.jpg';
+        $prefix = trim($catalog, '/');
+        return $base . '/' . ($prefix !== '' ? $prefix . '/' : '') . 'email/' . $file;
+    }
+
+    public static function brandedHeaderHtml(string $title, bool $withLogo = false): string
+    {
+        $info = self::brandedStoreInfo();
+        $e = static function ($v): string {
+            return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
+        };
+        $left = '<div style="font-size:20px;font-weight:bold;color:#173f63;line-height:1.2">'
+            . $e($info['name']) . '</div>';
+        foreach ($info['address'] as $line) {
+            $left .= '<div style="font-size:12px;color:#555555;line-height:1.45">' . $e($line) . '</div>';
+        }
+        if ($info['phone'] !== '') {
+            $left .= '<div style="font-size:12px;color:#555555;line-height:1.45">' . $e($info['phone']) . '</div>';
+        }
+        $logo = $withLogo ? self::brandedLogoUrl() : '';
+        if ($logo !== '') {
+            $right = '<img src="' . $e($logo) . '" alt="' . $e($info['name'])
+                . '" style="max-width:220px;max-height:64px;border:0">';
+        } else {
+            $right = '<div style="display:inline-block;background:#173f63;color:#ffffff;'
+                . 'font-size:13px;font-weight:bold;letter-spacing:1px;padding:8px 14px;border-radius:4px">'
+                . $e(strtoupper($title)) . '</div>';
+        }
+        return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
+            . 'style="border-collapse:collapse;background:#ffffff"><tr>'
+            . '<td align="left" valign="top" style="font-family:Arial,Helvetica,sans-serif;padding:0 12px 10px 0">'
+            . $left . '</td>'
+            . '<td align="right" valign="top" style="font-family:Arial,Helvetica,sans-serif;padding:0 0 10px 0">'
+            . $right . '</td></tr></table>'
+            . '<div style="border-top:3px solid #173f63;margin:0 0 16px 0"></div>';
+    }
+
+    /**
+     * Branded HTML body. $paragraphs: plain-text paragraphs (URLs are
+     * linkified). $items: rows with name/model/qty/amount keys (model and
+     * amount columns appear only when a row carries them). $links:
+     * label => URL navy buttons.
+     */
+    public static function brandedEmailHtml(string $title, array $paragraphs, array $items = [], array $links = [], bool $withLogo = false): string
+    {
+        $e = static function ($v): string {
+            return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
+        };
+        $html = '<div style="font-family:Arial,Helvetica,sans-serif;color:#222222;'
+            . 'background:#ffffff;max-width:680px;margin:0 auto;padding:8px 4px">'
+            . ($withLogo ? self::brandedHeaderHtml($title, true) : '')
+            . '<h2 style="font-size:18px;color:#173f63;margin:0 0 12px 0">' . $e($title) . '</h2>';
+        foreach ($paragraphs as $para) {
+            $para = trim((string)$para);
+            if ($para === '') continue;
+            $safe = nl2br($e($para));
+            $safe = preg_replace_callback('#https?://[^\s<]+#', static function ($m) {
+                $url = rtrim($m[0], '.,)');
+                return '<a href="' . $url . '" style="color:#173f63">' . $url . '</a>'
+                    . substr($m[0], strlen($url));
+            }, $safe);
+            $html .= '<p style="font-size:14px;line-height:1.55;margin:0 0 12px 0">' . $safe . '</p>';
+        }
+        if ($items !== []) {
+            $hasModel = false;
+            $hasAmount = false;
+            foreach ($items as $it) {
+                if (trim((string)($it['model'] ?? '')) !== '') $hasModel = true;
+                if (trim((string)($it['amount'] ?? '')) !== '') $hasAmount = true;
+            }
+            $th = 'background:#173f63;color:#ffffff;font-size:12px;text-align:left;padding:8px 10px';
+            $html .= '<table width="100%" cellpadding="0" cellspacing="0" '
+                . 'style="border-collapse:collapse;border:1px solid #d7e0ea;margin:4px 0 16px 0"><tr>'
+                . '<th style="' . $th . '">Item</th>'
+                . ($hasModel ? '<th style="' . $th . '">Model</th>' : '')
+                . '<th style="' . $th . ';text-align:right">Qty</th>'
+                . ($hasAmount ? '<th style="' . $th . ';text-align:right">Amount</th>' : '')
+                . '</tr>';
+            $i = 0;
+            foreach ($items as $it) {
+                $bg = ($i++ % 2 === 1) ? 'background:#f2f6fa;' : '';
+                $td = $bg . 'font-size:13px;padding:8px 10px;border-top:1px solid #d7e0ea;vertical-align:top';
+                $html .= '<tr><td style="' . $td . '">' . $e($it['name'] ?? '') . '</td>'
+                    . ($hasModel ? '<td style="' . $td . '">' . $e($it['model'] ?? '') . '</td>' : '')
+                    . '<td style="' . $td . ';text-align:right">' . $e($it['qty'] ?? '') . '</td>'
+                    . ($hasAmount ? '<td style="' . $td . ';text-align:right">' . $e($it['amount'] ?? '') . '</td>' : '')
+                    . '</tr>';
+            }
+            $html .= '</table>';
+        }
+        foreach ($links as $label => $url) {
+            if (trim((string)$url) === '') continue;
+            $html .= '<p style="margin:0 0 12px 0"><a href="' . $e($url) . '" '
+                . 'style="display:inline-block;background:#173f63;color:#ffffff;text-decoration:none;'
+                . 'font-size:14px;font-weight:bold;padding:10px 18px;border-radius:4px">'
+                . $e($label) . '</a></p>';
+        }
+        $info = self::brandedStoreInfo();
+        $html .= '<div style="border-top:1px solid #d7e0ea;margin-top:18px;padding-top:10px;'
+            . 'font-size:12px;color:#666666">Thank you,<br>' . $e($info['name'])
+            . ($info['phone'] !== '' ? ' &middot; ' . $e($info['phone']) : '')
+            . '</div></div>';
+        return $html;
+    }
+
 }

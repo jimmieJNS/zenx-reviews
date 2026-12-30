@@ -37,3 +37,7 @@ inlined by the observer so encapsulated installs are styled.
 
 - Direct-access guards: opening a plugin PHP file by its web address now shows "Illegal Access" instead of a server error.
 - Uninstall now removes the plugin's Configuration section once its settings are deleted (a shared section is kept while another plugin still uses it), so no empty section is left behind.
+
+## v1.0.4 (2026-12-30)
+
+Branded review-request/reminder email (product table, write-a-review button, Google/opt-out links kept) and branded new-review admin notice; plain-text part unchanged. Ask/notify require SEND_EMAILS=true. No settings or data changes.
