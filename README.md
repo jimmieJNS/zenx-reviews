@@ -1,5 +1,7 @@
 # zenX Reviews v1.0.0
 
+**Compatibility:** Zen Cart 2.0.0–2.2.3 (v1.0.2, 2026-12-23). Zen Cart 2.0.0-2.2.3 compatibility: installer configuration group/key helpers wrapped for 2.0.0 (helpers arrived in 2.0.1) and the 2.0.1 group signature; admin page now closes body/html on every version.
+
 Product reviews that collect, show, moderate, and ask.
 
 - **Collect:** star rating, headline, recommend yes/no, camera or upload
@@ -25,6 +27,6 @@ admin, and zenX Structured Data (the single schema source) keep working.
 zenX-only data lives in `zenx_review_*` tables. Encapsulated, no core
 edits. Uninstall keeps review data and photos.
 
-v1.0.1: product-page panel styling (cards, distribution bars, gold
+v1.0.2: product-page panel styling (cards, distribution bars, gold
 stars, badges, bubble buttons, dark/light, mobile). Stylesheet is
 inlined by the observer so encapsulated installs are styled.

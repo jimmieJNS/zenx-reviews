@@ -146,8 +146,13 @@ $counts = [
     'reported' => zrv_count($db, "SELECT COUNT(DISTINCT reviews_id) AS c FROM " . DB_PREFIX . "zenx_review_reports WHERE status = 'open'"),
 ];
 
-require DIR_WS_INCLUDES . 'header.php';
 ?>
+<!doctype html>
+<html <?php echo HTML_PARAMS; ?>>
+<head>
+<meta charset="<?php echo CHARSET; ?>">
+<title>zenX Reviews</title>
+<?php require DIR_WS_INCLUDES . 'admin_html_head.php'; ?>
 <style>
 .zrv-tabs{display:flex;gap:.5rem;flex-wrap:wrap;position:sticky;top:0;z-index:5;padding:.5rem 0;background:inherit}
 .zrv-tabs a{border:1px solid #888;border-radius:999px;padding:.35rem 1rem;text-decoration:none}
@@ -161,6 +166,9 @@ require DIR_WS_INCLUDES . 'header.php';
 .zrv-savebar{position:sticky;bottom:0;padding:.75rem 0;background:inherit}
 .zrv-unsaved{color:#b26a00;font-weight:700;display:none}
 </style>
+</head>
+<body>
+<?php require DIR_WS_INCLUDES . 'header.php'; ?>
 <h1>zenX Reviews</h1>
 <nav class="zrv-tabs">
   <?php foreach (['pending' => 'Pending', 'approved' => 'Approved', 'reported' => 'Reported',
@@ -342,3 +350,5 @@ require DIR_WS_INCLUDES . 'header.php';
   </script>
 <?php } ?>
 <?php require DIR_WS_INCLUDES . 'footer.php'; ?>
+</body>
+</html>

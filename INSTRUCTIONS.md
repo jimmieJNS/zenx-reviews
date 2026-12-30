@@ -1,5 +1,7 @@
 # zenX Reviews — Instructions
 
+**Compatibility:** Zen Cart 2.0.0–2.2.3 (v1.0.2, 2026-12-23). Zen Cart 2.0.0-2.2.3 compatibility: installer configuration group/key helpers wrapped for 2.0.0 (helpers arrived in 2.0.1) and the 2.0.1 group signature; admin page now closes body/html on every version.
+
 ## Install
 Plugin Manager > zenX Reviews > Install. Then Customers > zenX Reviews.
 
@@ -26,6 +28,6 @@ Plugin Manager > zenX Reviews > Install. Then Customers > zenX Reviews.
   or use `<div id="zenxReviewsPlaceholder"></div>`.
 - Photos are stored re-encoded under `images/zenx_reviews/`.
 
-v1.0.1: product-page panel styling (cards, distribution bars, gold
+v1.0.2: product-page panel styling (cards, distribution bars, gold
 stars, badges, bubble buttons, dark/light, mobile). Stylesheet is
 inlined by the observer so encapsulated installs are styled.
