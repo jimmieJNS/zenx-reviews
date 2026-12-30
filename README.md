@@ -1,4 +1,4 @@
-# zenX Reviews v1.0.4
+# zenX Reviews v1.0.5
 
 **Compatibility:** Zen Cart 2.0.0–2.2.3 (v1.0.2, 2026-12-23). Zen Cart 2.0.0-2.2.3 compatibility: installer configuration group/key helpers wrapped for 2.0.0 (helpers arrived in 2.0.1) and the 2.0.1 group signature; admin page now closes body/html on every version.
 
@@ -40,3 +40,7 @@ inlined by the observer so encapsulated installs are styled.
 ## v1.0.4 (2026-12-30)
 
 Branded review-request/reminder email (product table, write-a-review button, Google/opt-out links kept) and branded new-review admin notice; plain-text part unchanged. Ask/notify require SEND_EMAILS=true. No settings or data changes.
+
+## v1.0.5 (2026-12-30)
+
+Hardcoded-settings audit: review-request subject, reminder subject, and email body opening are now settings with placeholders (blank = general default); the Google-link fallback configuration key is itself a setting. Existing values/behavior unchanged; ask emails remain off unless enabled.

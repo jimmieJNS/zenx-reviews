@@ -40,6 +40,10 @@ class ScriptedInstaller extends ScriptedInstallBase
             'ZENX_REVIEWS_ASK_LOOKBACK_DAYS' => ['Ask Lookback (days)', '90', 'Only ask about orders newer than this.', null],
             'ZENX_REVIEWS_ASK_STATUSES' => ['Eligible Order Status IDs', '3,5,6', 'Comma-separated order status IDs that count as delivered/completed for asking. Check Configuration > Order Status for your IDs.', null],
             'ZENX_REVIEWS_GOOGLE_LINK' => ['Google Review Link', '', 'Shown beside the store review link in ask emails and on the reviews page. Blank = use the zenX Google Reviews link if set.', null],
+            'ZENX_REVIEWS_ASK_SUBJECT' => ['Ask Email Subject', '', 'Blank = default "How did your {product_name} work out?". Placeholders: {first_name} {store_name} {product_name} {review_link}.', null],
+            'ZENX_REVIEWS_ASK_SUBJECT_REMINDER' => ['Ask Reminder Subject', '', 'Blank = default "Quick reminder: How did your {product_name} work out?". Same placeholders as Ask Email Subject.', null],
+            'ZENX_REVIEWS_ASK_BODY' => ['Ask Email Body Opening', '', 'Blank = the general default opening (greeting, thanks, review link). Placeholders: {first_name} {store_name} {product_name} {review_link}. The Google/opt-out lines still follow.', null],
+            'ZENX_REVIEWS_GOOGLE_LINK_FALLBACK_KEY' => ['Google Link Fallback Setting Key', 'ZENX_TPL_GREVIEWS_URL', 'If Google Review Link is blank, read the link from this other configuration key (e.g. a template setting). Blank = no fallback. Default: ZENX_TPL_GREVIEWS_URL', null],
             'ZENX_REVIEWS_SECRET' => ['Signed Link Secret', '', 'Auto-generated on install. Changing it invalidates outstanding ask links.', null],
         ];
     }

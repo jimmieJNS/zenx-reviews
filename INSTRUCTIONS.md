@@ -41,3 +41,7 @@ inlined by the observer so encapsulated installs are styled.
 ## v1.0.4 (2026-12-30)
 
 Branded review-request/reminder email (product table, write-a-review button, Google/opt-out links kept) and branded new-review admin notice; plain-text part unchanged. Ask/notify require SEND_EMAILS=true. No settings or data changes.
+
+## v1.0.5 (2026-12-30)
+
+Hardcoded-settings audit: review-request subject, reminder subject, and email body opening are now settings with placeholders (blank = general default); the Google-link fallback configuration key is itself a setting. Existing values/behavior unchanged; ask emails remain off unless enabled.

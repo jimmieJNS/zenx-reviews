@@ -15,6 +15,14 @@ class ZenxReviewsManager
     {
         return defined($key) ? (string)constant($key) : $default;
     }
+
+    /** Editable wording; blank setting = general default. */
+    public static function wording(string $key, string $default, array $vars = []): string
+    {
+        $v = trim(self::setting($key, ''));
+        if ($v === '') $v = $default;
+        return $vars ? strtr($v, $vars) : $v;
+    }
     public static function enabled(): bool
     {
         return self::setting('ZENX_REVIEWS_ENABLED', 'true') === 'true';
@@ -561,7 +569,15 @@ class ZenxReviewsManager
     public static function googleLink(): string
     {
         $link = trim(self::setting('ZENX_REVIEWS_GOOGLE_LINK'));
-        if ($link === '') $link = trim(self::setting('JNS_TPL_GREVIEWS_URL'));
+        if ($link === '') {
+            // Optional fallback: another plugin/theme setting that holds
+            // the Google link. Key name is itself a setting (blank = none);
+            // the package default names the zenX template key for shops
+            // that already store it there.
+            $fallbackKey = trim(self::setting('ZENX_REVIEWS_GOOGLE_LINK_FALLBACK_KEY', 'ZENX_TPL_GREVIEWS_URL'));
+            if ($fallbackKey !== '') $link = trim(self::setting($fallbackKey));
+            if ($link === '' && $fallbackKey !== 'JNS_TPL_GREVIEWS_URL') $link = trim(self::setting('JNS_TPL_GREVIEWS_URL'));
+        }
         return $link;
     }
     public static function optOut(string $email): void
@@ -666,17 +682,21 @@ class ZenxReviewsManager
             $link = self::writeUrl((int)$row['products_id'], $token);
             $optOut = zen_href_link('zenx_reviews', 'zr_action=optout&token=' . urlencode($token));
             $first = trim(explode(' ', trim((string)$row['customers_name']))[0]);
-            $body = "Hi " . ($first !== '' ? $first : 'there') . ",\n\n"
-                . "Thanks for your order from " . $store . ". How did the " . $row['products_name'] . " work out?\n\n"
-                . "A quick review helps other shoppers and helps us stock the right products:\n" . $link . "\n";
+            $askVars = ['{first_name}' => ($first !== '' ? $first : 'there'), '{store_name}' => $store,
+                        '{product_name}' => (string)$row['products_name'], '{review_link}' => $link];
+            $body = self::wording('ZENX_REVIEWS_ASK_BODY',
+                "Hi {first_name},\n\nThanks for your order from {store_name}. How did the {product_name} work out?\n\nA quick review helps other shoppers and helps us stock the right products:\n{review_link}\n",
+                $askVars);
             if ($google !== '') {
                 $body .= "\nPrefer Google? You can also review us there:\n" . $google . "\n";
             }
             $body .= "\nNo pressure either way — honest reviews, good or bad, are welcome.\n\n"
                 . "Thanks,\n" . $store . "\n\n"
                 . "Don't want review requests? Opt out here: " . $optOut . "\n";
-            $subject = ($row['kind'] === 'reminder' ? 'Quick reminder: ' : '')
-                . 'How did your ' . $row['products_name'] . ' work out?';
+            $subject = self::wording(
+                $row['kind'] === 'reminder' ? 'ZENX_REVIEWS_ASK_SUBJECT_REMINDER' : 'ZENX_REVIEWS_ASK_SUBJECT',
+                $row['kind'] === 'reminder' ? 'Quick reminder: How did your {product_name} work out?' : 'How did your {product_name} work out?',
+                $askVars);
             $paras = ['Hi ' . ($first !== '' ? $first : 'there') . ',',
                 'Thanks for your order from ' . $store . '. How did the ' . $row['products_name'] . ' work out?',
                 'A quick review helps other shoppers and helps us stock the right products.'];

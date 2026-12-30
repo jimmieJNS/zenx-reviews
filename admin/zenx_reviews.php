@@ -49,7 +49,11 @@ $settingDefs = [
         'ZENX_REVIEWS_ASK_REMINDER_DAYS' => ['Reminder after (days)', 'One reminder this many days after the first request.', 'number'],
         'ZENX_REVIEWS_ASK_LOOKBACK_DAYS' => ['Ask lookback (days)', 'Only ask about orders newer than this.', 'number'],
         'ZENX_REVIEWS_ASK_STATUSES' => ['Eligible order status IDs', 'Comma-separated IDs that count as delivered/completed (see Configuration > Order Status).', 'text'],
-        'ZENX_REVIEWS_GOOGLE_LINK' => ['Google review link', 'Shown beside the store link in ask emails. Blank = zenX Google Reviews link if set.', 'text'],
+        'ZENX_REVIEWS_GOOGLE_LINK' => ['Google review link', 'Shown beside the store link in ask emails. Blank = fallback setting below if set.', 'text'],
+        'ZENX_REVIEWS_ASK_SUBJECT' => ['Ask email subject', 'Default: How did your {product_name} work out? Blank uses the default.', 'text'],
+        'ZENX_REVIEWS_ASK_SUBJECT_REMINDER' => ['Ask reminder subject', 'Default: Quick reminder: How did your {product_name} work out? Blank uses the default.', 'text'],
+        'ZENX_REVIEWS_ASK_BODY' => ['Ask email body opening', 'Default opening with {first_name} {store_name} {product_name} {review_link}. Blank uses the default.', 'text'],
+        'ZENX_REVIEWS_GOOGLE_LINK_FALLBACK_KEY' => ['Google link fallback setting key', 'Default: ZENX_TPL_GREVIEWS_URL. Blank = no fallback.', 'text'],
     ],
 ];
 
