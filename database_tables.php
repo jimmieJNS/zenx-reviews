@@ -1,4 +1,5 @@
 <?php
+if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); }
 if (!defined('TABLE_ZENX_REVIEW_EXT')) define('TABLE_ZENX_REVIEW_EXT', DB_PREFIX . 'zenx_review_ext');
 if (!defined('TABLE_ZENX_REVIEW_HELPFUL')) define('TABLE_ZENX_REVIEW_HELPFUL', DB_PREFIX . 'zenx_review_helpful');
 if (!defined('TABLE_ZENX_REVIEW_REPORTS')) define('TABLE_ZENX_REVIEW_REPORTS', DB_PREFIX . 'zenx_review_reports');

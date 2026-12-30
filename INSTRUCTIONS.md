@@ -31,3 +31,9 @@ Plugin Manager > zenX Reviews > Install. Then Customers > zenX Reviews.
 v1.0.2: product-page panel styling (cards, distribution bars, gold
 stars, badges, bubble buttons, dark/light, mobile). Stylesheet is
 inlined by the observer so encapsulated installs are styled.
+
+
+## v1.0.3 (2026-12-30)
+
+- Direct-access guards: opening a plugin PHP file by its web address now shows "Illegal Access" instead of a server error.
+- Uninstall now removes the plugin's Configuration section once its settings are deleted (a shared section is kept while another plugin still uses it), so no empty section is left behind.

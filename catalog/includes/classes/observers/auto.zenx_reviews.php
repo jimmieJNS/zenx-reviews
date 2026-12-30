@@ -1,4 +1,5 @@
 <?php
+if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); }
 /**
  * zenX Reviews storefront injection (no core/template edits):
  * - Product page: replaces the Reviews tab panel with the zenX panel

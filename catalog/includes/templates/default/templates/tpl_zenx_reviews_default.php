@@ -1,4 +1,5 @@
 <?php
+if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); }
 /** zenX Reviews storefront template: write form / latest reviews. */
 $zr_e = static fn($v) => ZenxReviewsManager::e($v);
 $zr_logged_in = !empty($_SESSION['customer_id']);

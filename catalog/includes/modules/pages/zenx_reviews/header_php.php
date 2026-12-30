@@ -1,4 +1,5 @@
 <?php
+if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); }
 /**
  * zenX Reviews storefront page: write a review (optionally via a signed
  * ask-link token), latest reviews landing, helpful/report JSON,
